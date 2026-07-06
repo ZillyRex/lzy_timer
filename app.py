@@ -1,19 +1,16 @@
-import os
-import signal
 import time
 import streamlit as st
-import streamlit.components.v1 as components
 
 # ==============================
 # 1. 页面基本配置
 # ==============================
 st.set_page_config(
-    page_title="lzy Timer",
+    page_title="简约科技计时器",
     page_icon="⏱️",
     layout="centered",
 )
 
-# 【极简主义 CSS】
+# 【极简主义 CSS】去掉了退出相关的按钮样式，优化了双按钮布局
 st.markdown("""
 <style>
     /* 1. 隐藏 Streamlit 官方所有的彩条和装饰线 */
@@ -128,7 +125,6 @@ elif st.session_state.running:
 else:
     st.markdown('<div class="time-label" style="color:#707585;">Total Time</div>', unsafe_allow_html=True)
 
-# 【核心优化 1】将数字格式化改为 :.3f，完美显示三位小数
 st.markdown(f'<div class="big-time">{st.session_state.elapsed_time:.3f}<span class="time-unit">min</span></div>', unsafe_allow_html=True)
 st.markdown('</div>', unsafe_allow_html=True)
 
@@ -137,7 +133,8 @@ st.write("")
 
 # --- 按钮控制区域 ---
 st.markdown('<div class="btn-box">', unsafe_allow_html=True)
-ctrl_col1, ctrl_col2, ctrl_col3 = st.columns([2, 2, 1])
+# 【优化布局】由原本的 [2, 2, 1] 三列，改为 [1, 1] 两列平分空间
+ctrl_col1, ctrl_col2 = st.columns([1, 1])
 
 with ctrl_col1:
     if not st.session_state.running:
@@ -160,33 +157,13 @@ with ctrl_col2:
         st.session_state.running = False
         st.rerun()
 
-with ctrl_col3:
-    exit_btn = st.button("✕", key="exit", help="Quit & Close", use_container_width=True)
 st.markdown('</div>', unsafe_allow_html=True)
 
 
 # ==============================
-# 4. 退出逻辑与动态刷新引擎
+# 4. 动态刷新引擎
 # ==============================
-if exit_btn:
-    st.write("Exiting...")
-    components.html(
-        """
-        <script>
-            window.opener = null;
-            window.open('', '_self');
-            window.close();
-            document.open();
-            document.write('<div style="text-align:center; padding-top:20%; font-family:sans-serif; background-color:#121214; height:100vh;"><h1 style="color:#ff4b4b; margin:0;">CLOSED</h1><p style="color:#707585;">Please close this tab manually.</p></div>');
-            document.close();
-        </script>
-        """,
-        height=0,
-    )
-    time.sleep(0.5)
-    os.kill(os.getpid(), signal.SIGINT)
-
-# 【核心优化 2】刷新率调整：等待时间改为 0.2 秒（即 200ms 刷新一次），降低 CPU 占用，依然保持流畅
+# 如果处于运行状态，等待 0.2 秒后自动重新运行页面（200ms刷新率）
 if st.session_state.running:
     time.sleep(0.2)
     st.rerun()

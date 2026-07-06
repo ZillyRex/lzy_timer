@@ -10,7 +10,7 @@ st.set_page_config(
     layout="centered",
 )
 
-# 【极简主义 CSS】去掉了退出相关的按钮样式，优化了双按钮布局
+# 【极简主义 + 科技悬停动效 CSS】
 st.markdown("""
 <style>
     /* 1. 隐藏 Streamlit 官方所有的彩条和装饰线 */
@@ -92,6 +92,48 @@ st.markdown("""
         max-width: 340px !important;
         margin: 0 auto !important;
     }
+
+    /* =========================================
+       【核心优化：全新设计感按钮样式与悬停特效】
+       ========================================= */
+    
+    /* 全局按钮基础过渡动画（让颜色变化时有 0.3 秒的柔和渐变，不生硬） */
+    div[data-testid="stButton"] button {
+        transition: all 0.3s ease-in-out !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        height: 45px !important;
+    }
+
+    /* A. 主按钮（▶ Start 和 ⏹ Stop 按钮）的常态与悬停 */
+    div[data-testid="stButton"] button[p-column-index="0"] {
+        background-color: #1a1a24 !important;
+        color: #00ffc8 !important;
+        border: 1px solid #00ffc833 !important;
+    }
+    /* 主按钮鼠标悬停（Hover）特效：变亮、发光、高级科技感 */
+    div[data-testid="stButton"] button[p-column-index="0"]:hover {
+        background-color: #00ffc8 !important;
+        color: #121214 !important;
+        border: 1px solid #00ffc8 !important;
+        box-shadow: 0 0 20px rgba(0, 255, 200, 0.4) !important;
+        transform: translateY(-1px); /* 悬浮微动感 */
+    }
+
+    /* B. 次按钮（↺ Reset 按钮）的常态与悬停 */
+    div[data-testid="stButton"] button[p-column-index="1"] {
+        background-color: #1a1a24 !important;
+        color: #707585 !important;
+        border: 1px solid #2d2d34 !important;
+    }
+    /* 次按钮鼠标悬停（Hover）特效：冷白亮起，极简质感 */
+    div[data-testid="stButton"] button[p-column-index="1"]:hover {
+        background-color: #2d2d34 !important;
+        color: #ffffff !important;
+        border: 1px solid #707585 !important;
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05) !important;
+        transform: translateY(-1px);
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -112,10 +154,8 @@ if st.session_state.running and st.session_state.start_time is not None:
 # ==============================
 # 3. App 主界面
 # ==============================
-# 渲染标题
 st.markdown('<h2 class="app-title">MINIMAL<br><span style="font-size:16px; color:#00ffc8; letter-spacing:6px;">TIMER</span></h2>', unsafe_allow_html=True)
 
-# 渲染计时区域
 st.markdown('<div class="timer-display-box">', unsafe_allow_html=True)
 
 if not st.session_state.running and st.session_state.elapsed_time == 0.0:
@@ -133,7 +173,6 @@ st.write("")
 
 # --- 按钮控制区域 ---
 st.markdown('<div class="btn-box">', unsafe_allow_html=True)
-# 【优化布局】由原本的 [2, 2, 1] 三列，改为 [1, 1] 两列平分空间
 ctrl_col1, ctrl_col2 = st.columns([1, 1])
 
 with ctrl_col1:
@@ -163,7 +202,6 @@ st.markdown('</div>', unsafe_allow_html=True)
 # ==============================
 # 4. 动态刷新引擎
 # ==============================
-# 如果处于运行状态，等待 0.2 秒后自动重新运行页面（200ms刷新率）
 if st.session_state.running:
     time.sleep(0.2)
     st.rerun()
